@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUMBER SLIDE</title>
+
+<style>
+/* =================================
+   1. COLORES Y ESTILOS GENERALES
+================================= */
+:root {
+  --peach: #f7d5bd;
+  --terracotta: #bd765b;
+  --dark: #583c32;
+  --board: #805442;
+  --cream: #fff0d6;
+  --green: #62b86b;
+  --white: #fffaf1;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--peach);
+  color: var(--dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+/* Contenedor principal */
+.app {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+/* =================================
+   2. PANTALLA DE INICIO
+================================= */
+
+#homeScreen {
+  display: block;
+}
+
+.alien {
+  font-size: 85px;
+  margin-bottom: 5px;
+  filter: drop-shadow(0 5px 2px #b98b69);
+}
+
+h1 {
+  font-size: clamp(38px, 10vw, 54px);
+  letter-spacing: 3px;
+  font-weight: 900;
+  margin: 5px 0 12px;
+  color: #684638;
+}
+
+.description {
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 350px;
+  margin: 0 auto 25px;
+  color: #755244;
+}
+
+.difficulty-label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+#difficulty {
+  width: 80%;
+  max-width: 280px;
+  padding: 14px;
+  border: 2px solid #e7b99c;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--dark);
+  font-size: 16px;
+  margin-bottom: 22px;
+}
+
+.play-btn {
+  display: block;
+  width: 85%;
+  max-width: 300px;
+  margin: auto;
+  padding: 19px;
+  border-radius: 18px;
+  background: var(--green);
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #438c4b;
+  transition: transform .15s;
+}
+
+.play-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #438c4b;
+}
+
+/* =================================
+   3. PANTALLA DEL JUEGO
+================================= */
+
+#gameScreen {
+  display: none;
+  background: var(--terracotta);
+  border-radius: 25px;
+  padding: 20px 14px;
+  box-shadow: 0 12px 25px #80544235;
+  color: white;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.icon-btn {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: #9d604b;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.score-box {
+  flex: 1;
+  min-width: 0;
+  background: #965c48;
+  padding: 9px 4px;
+  border-radius: 12px;
+}
+
+.score-title {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: .7px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.score-number {
+  font-size: 21px;
+  font-weight: 900;
+  display: block;
+}
+
+.game-heading {
+  font-size: 23px;
+  font-weight: 900;
+  margin: 10px 0 18px;
+  letter-spacing: 1px;
+}
+
+/* =================================
+   4. TABLERO 4 X 4
+================================= */
+
+.board {
+  width: 100%;
+  max-width: 390px;
+  aspect-ratio: 1 / 1;
+  margin: auto;
+  padding: 9px;
+  border-radius: 16px;
+  background: var(--board);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+}
+
+.cell {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+  background: #a77b61;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(23px, 7vw, 37px);
+  font-weight: 900;
+  color: #624331;
+  transition: background .12s;
+}
+
+.cell[data-value="2"] {
+  background: #fff1d8;
+}
+
+.cell[data-value="4"] {
+  background: #f9dfae;
+}
+
+.cell[data-value="8"] {
+  background: #f5bd7c;
+}
+
+.cell[data-value="16"] {
+  background: #ed9b65;
+  color: white;
+}
+
+.cell[data-value="32"] {
+  background: #e77e54;
+  color: white;
+}
+
+.cell[data-value="64"] {
+  background: #db6448;
+  color: white;
+}
+
+.cell[data-value="128"],
+.cell[data-value="256"] {
+  background: #e7bd62;
+  color: white;
+  font-size: clamp(19px, 5.5vw, 30px);
+}
+
+.cell[data-value="512"],
+.cell[data-value="1024"],
+.cell[data-value="2048"] {
+  background: #d9a52e;
+  color: white;
+  font-size: clamp(16px, 5vw, 27px);
+}
+
+.cell.empty {
+  color: transparent;
+}
+
+/* =================================
+   5. PARTE INFERIOR
+================================= */
+
+.bottom-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.undo-btn {
+  background: #f6e5ca;
+  color: #704b39;
+  border-radius: 14px;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: bold;
+  box-shadow: 0 4px 0 #d4b998;
+}
+
+.undo-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.undo-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d8a77d;
+  color: white;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  margin-left: 7px;
+}
+
+.help-text {
+  color: #fff0df;
+  font-size: 13px;
+  margin: 17px 0 0;
+}
+
+/* =================================
+   6. MENSAJES DE VICTORIA Y DERROTA
+================================= */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #38251dcc;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--peach);
+  border-radius: 22px;
+  padding: 30px 20px;
+  color: var(--dark);
+}
+
+.overlay-card h2 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.overlay-card p {
+  line-height: 1.5;
+}
+
+.overlay-card button {
+  background: var(--green);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 16px;
+  margin: 6px;
+}
+
+/* =================================
+   7. RESPONSIVE
+================================= */
+
+@media (max-width: 360px) {
+  body {
+    padding: 8px;
+  }
+
+  #gameScreen {
+    padding: 14px 9px;
+  }
+
+  .board {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .topbar {
+    gap: 4px;
+  }
+
+  .score-title {
+    font-size: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- PANTALLA DE INICIO -->
+  <section id="homeScreen">
+
+    <div class="alien">👽</div>
+
+    <h1>NUMBER SLIDE</h1>
+
+    <p class="description">
+      ¡Desliza para combinar fichas que contengan
+      los mismos números, hasta llegar al número 2048!
+    </p>
+
+    <label class="difficulty-label" for="difficulty">
+      SELECCIONA TU DIFICULTAD
+    </label>
+
+    <select id="difficulty">
+      <option value="easy">Fácil</option>
+      <option value="medium">Medio</option>
+      <option value="hard">Difícil</option>
+    </select>
+
+    <button class="play-btn" onclick="startGame()">
+      JUGAR
+    </button>
+
+  </section>
+
+  <!-- PANTALLA DEL JUEGO -->
+  <section id="gameScreen">
+
+    <div class="topbar">
+
+      <button class="icon-btn" onclick="goHome()" title="Volver">
+        ←
+      </button>
+
+      <div class="score-box">
+        <span class="score-title" id="modeLabel">MODO FÁCIL</span>
+        <span class="score-number" id="score">0</span>
+      </div>
+
+      <div class="score-box">
+        <span class="score-title">RÉCORD</span>
+        <span class="score-number" id="best">0</span>
+      </div>
+
+      <button class="icon-btn" onclick="restartGame()" title="Reiniciar">
+        ↻
+      </button>
+
+    </div>
+
+    <div class="game-heading">¡COMBINA LOS NÚMEROS!</div>
+
+    <!-- TABLERO -->
+    <div class="board" id="board"></div>
+
+    <!-- DESHACER -->
+    <div class="bottom-controls">
+
+      <button class="undo-btn" id="undoBtn" onclick="undoMove()">
+        ↶ DESHACER
+        <span class="undo-count" id="undoCount">2</span>
+      </button>
+
+    </div>
+
+    <p class="help-text">
+      Usa las flechas o desliza tu dedo para jugar.
+    </p>
+
+  </section>
+
+</div>
+
+<!-- MENSAJE FINAL -->
+<div class="overlay" id="overlay">
+
+  <div class="overlay-card">
+
+    <div style="font-size:55px" id="resultIcon">🏆</div>
+
+    <h2 id="resultTitle">¡VICTORIA!</h2>
+
+    <p id="resultMessage">¡Has llegado al 2048!</p>
+
+    <button onclick="restartGame()">
+      VOLVER A JUGAR
+    </button>
+
+    <button onclick="goHome()" style="background:#93624c">
+      MENÚ PRINCIPAL
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+/* ==========================================
+   1. VARIABLES DEL JUEGO
+========================================== */
+
+const SIZE = 4;
+
+let grid = [];
+let score = 0;
+let difficulty = "easy";
+let undoCount = 2;
+let previousState = null;
+let gameEnded = false;
+let won = false;
+
+const boardElement = document.getElementById("board");
+
+/* Probabilidad de aparición de fichas 4 */
+const spawnRates = {
+  easy: 0.10,
+  medium: 0.20,
+  hard: 0.35
+};
+
+/* ==========================================
+   2. INICIAR EL JUEGO
+========================================== */
+
+function startGame() {
+
+  difficulty = document.getElementById("difficulty").value;
+
+  document.getElementById("homeScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "block";
+
+  const names = {
+    easy: "MODO FÁCIL",
+    medium: "MODO MEDIO",
+    hard: "MODO DIFÍCIL"
+  };
+
+  document.getElementById("modeLabel").textContent =
+    names[difficulty];
+
+  restartGame();
+}
+
+function restartGame() {
+
+  grid = Array.from({length: SIZE}, () =>
+    Array(SIZE).fill(0)
+  );
+
+  score = 0;
+  undoCount = 2;
+  previousState = null;
+  gameEnded = false;
+  won = false;
+
+  document.getElementById("overlay").style.display = "none";
+
+  addRandomTile();
+  addRandomTile();
+
+  updateDisplay();
+}
+
+function goHome() {
+
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("gameScreen").style.display = "none";
+  document.getElementById("homeScreen").style.display = "block";
+
+}
+
+/* ==========================================
+   3. GENERAR FICHAS ALEATORIAS
+========================================== */
+
+function addRandomTile() {
+
+  const empty = [];
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+
+      if (grid[r][c] === 0) {
+        empty.push({r, c});
+      }
+
+    }
+  }
+
+  if (empty.length === 0) return;
+
+  const position = empty[
+    Math.floor(Math.random() * empty.length)
+  ];
+
+  const value = Math.random() < spawnRates[difficulty] ? 4 : 2;
+
+  grid[position.r][position.c] = value;
+
+}
+
+/* ==========================================
+   4. ACTUALIZAR LA INTERFAZ
+========================================== */
+
+function updateDisplay() {
+
+  boardElement.innerHTML = "";
+
+  for (let r = 0; r < SIZE; r++) {
+
+    for (let c = 0; c < SIZE; c++) {
+
+      const value = grid[r][c];
+
+      const cell = document.createElement("div");
+
+      cell.className = "cell";
+
+      if (value === 0) {
+        cell.classList.add("empty");
+      }
+
+      if (value > 0) {
+        cell.dataset.value = value;
+        cell.textContent = value;
+      }
+
+      boardElement.appendChild(cell);
+
+    }
+
+  }
+
+  document.getElementById("score").textContent = score;
+
+  const bestKey = "numberSlideBest_" + difficulty;
+
+  let best = Number(localStorage.getItem(bestKey)) || 0;
+
+  if (score > best) {
+    best = score;
+    localStorage.setItem(bestKey, best);
+  }
+
+  document.getElementById("best").textContent = best;
+
+  document.getElementById("undoCount").textContent = undoCount;
+
+  document.getElementById("undoBtn").disabled =
+    undoCount <= 0 || previousState === null;
+
+}
+
+/* ==========================================
+   5. MOVIMIENTO DE LAS FICHAS
+========================================== */
+
+function move(direction) {
+
+  if (gameEnded) return;
+
+  const oldGrid = JSON.stringify(grid);
+  const oldScore = score;
+
+  const newGrid = Array.from({length: SIZE}, () =>
+    Array(SIZE).fill(0)
+  );
+
+  let gained = 0;
+
+  /*
+    Cada línea se procesa desde el lado
+    hacia el que se mueve el jugador.
+  */
+
+  for (let i = 0; i < SIZE; i++) {
+
+    let positions = [];
+
+    for (let j = 0; j < SIZE; j++) {
+
+      let r, c;
+
+      if (direction === "left") {
+        r = i;
+        c = j;
+      }
+
+      if (direction === "right") {
+        r = i;
+        c = SIZE - 1 - j;
+      }
+
+      if (direction === "up") {
+        r = j;
+        c = i;
+      }
+
+      if (direction === "down") {
+        r = SIZE - 1 - j;
+        c = i;
+      }
+
+      positions.push({r, c});
+
+    }
+
+    let values = positions
+      .map(p => grid[p.r][p.c])
+      .filter(v => v !== 0);
+
+    let merged = [];
+
+    for (let j = 0; j < values.length; j++) {
+
+      if (values[j] === values[j + 1]) {
+
+        let doubled = values[j] * 2;
+
+        merged.push(doubled);
+
+        gained += doubled;
+
+        j++;
+
+      } else {
+
+        merged.push(values[j]);
+
+      }
+
+    }
+
+    while (merged.length < SIZE) {
+      merged.push(0);
+    }
+
+    positions.forEach((p, index) => {
+      newGrid[p.r][p.c] = merged[index];
+    });
+
+  }
+
+  grid = newGrid;
+
+  /* Comprobar si realmente hubo movimiento */
+
+  if (oldGrid === JSON.stringify(grid)) {
+    return;
+  }
+
+  /* Guardar estado para deshacer */
+
+  previousState = {
+    grid: JSON.parse(oldGrid),
+    score: oldScore
+  };
+
+  score += gained;
+
+  addRandomTile();
+
+  updateDisplay();
+
+  checkGameStatus();
+
+}
+
+/* ==========================================
+   6. CONTROLES DEL TECLADO
+========================================== */
+
+document.addEventListener("keydown", function(event) {
+
+  const keys = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    ArrowUp: "up",
+    ArrowDown: "down"
+  };
+
+  if (keys[event.key]) {
+
+    if (document.getElementById("gameScreen").style.display !== "none") {
+
+      event.preventDefault();
+
+      move(keys[event.key]);
+
+    }
+
+  }
+
+});
+
+/* ==========================================
+   7. CONTROLES TÁCTILES (SWIPE)
+========================================== */
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+boardElement.addEventListener("touchstart", function(event) {
+
+  const touch = event.changedTouches[0];
+
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+
+}, {passive: true});
+
+boardElement.addEventListener("touchend", function(event) {
+
+  const touch = event.changedTouches[0];
+
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+
+    move(dx > 0 ? "right" : "left");
+
+  } else {
+
+    move(dy > 0 ? "down" : "up");
+
+  }
+
+}, {passive: true});
+
+/* ==========================================
+   8. DESHACER MOVIMIENTO
+========================================== */
+
+function undoMove() {
+
+  if (!previousState || undoCount <= 0 || gameEnded) {
+    return;
+  }
+
+  grid = previousState.grid;
+  score = previousState.score;
+
+  previousState = null;
+
+  undoCount--;
+
+  updateDisplay();
+
+}
+
+/* ==========================================
+   9. COMPROBAR VICTORIA Y GAME OVER
+========================================== */
+
+function checkGameStatus() {
+
+  /* Victoria al alcanzar 2048 */
+
+  if (!won && grid.some(row => row.includes(2048))) {
+
+    won = true;
+
+    showResult(
+      "🏆",
+      "¡VICTORIA!",
+      "¡Increíble! Has conseguido llegar al número 2048."
+    );
+
+    return;
+  }
+
+  /* Buscar espacios vacíos */
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+
+      if (grid[r][c] === 0) return;
+
+    }
+  }
+
+  /* Comprobar fusiones posibles */
+
+  for (let r = 0; r < SIZE; r++) {
+
+    for (let c = 0; c < SIZE; c++) {
+
+      if (
+        c < SIZE - 1 &&
+        grid[r][c] === grid[r][c + 1]
+      ) return;
+
+      if (
+        r < SIZE - 1 &&
+        grid[r][c] === grid[r + 1][c]
+      ) return;
+
+    }
+
+  }
+
+  gameEnded = true;
+
+  showResult(
+    "👾",
+    "GAME OVER",
+    "No quedan movimientos disponibles. ¡Inténtalo nuevamente!"
+  );
+
+}
+
+/* ==========================================
+   10. MOSTRAR RESULTADOS
+========================================== */
+
+function showResult(icon, title, message) {
+
+  gameEnded = true;
+
+  document.getElementById("resultIcon").textContent = icon;
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("resultMessage").textContent = message;
+
+  document.getElementById("overlay").style.display = "flex";
+
+}
+
+</script>
+
+</body>
+</html>
